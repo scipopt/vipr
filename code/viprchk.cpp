@@ -1180,8 +1180,11 @@ bool processDER()
 
       cout << "Proved: " << endl;
       constraint.back().print();
-      cout << "Instead of: " << endl;
-      relationToProve.print();
+      if( relationToProveType != INFEAS )
+      {
+         cout << "Instead of: " << endl;
+         relationToProve.print();
+      }
    }
 
    return false;
