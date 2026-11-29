@@ -18,6 +18,10 @@ Fixed bugs
 - remove compactification marker as source of unsuccessful domination checks
 - use global bound changes from the DER section (marked with "global") to complete weak derivations in viprcomp
 - terminate viprcomp with an error if a derivation cannot be completed instead of writing an invalid certificate
+- require sense 'G' and the cutoff OBJ >= best (best + 1 for an integral objective) for { sol } in maximization problems (#26)
+- reject a claimed lower bound above (minimization) or upper bound below (maximization) the best solution value (#26)
+- reject { sol } if the SOL section contains no solution (#26)
+- reject a claim of infeasibility if a feasible solution is given (#26)
 
 Miscellaneous
 -----------

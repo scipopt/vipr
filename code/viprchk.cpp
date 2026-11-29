@@ -821,6 +821,13 @@ bool processSOL()
       {
          cout << "Best objval: " << bestObjectiveValue << endl;
 
+         // a feasible solution contradicts a claim of infeasibility
+         if( relationToProveType == INFEAS )
+         {
+            cerr << "Feasible solution given, but RTP claims infeasibility." << endl;
+            goto TERMINATE;
+         }
+
          // Check if bounds are already violated
          if( isMin && checkUpper && bestObjectiveValue > upperBound )
          {
@@ -830,6 +837,16 @@ bool processSOL()
          else if( !isMin && checkLower && bestObjectiveValue < lowerBound )
          {
             cerr << "Best objective values (" << bestObjectiveValue<< ")  exceeds lower bound (" << lowerBound << ")." << endl;
+            goto TERMINATE;
+         }
+         else if( isMin && checkLower && bestObjectiveValue < lowerBound )
+         {
+            cerr << "Lower bound (" << lowerBound << ") exceeds best objective value (" << bestObjectiveValue << ")." << endl;
+            goto TERMINATE;
+         }
+         else if( !isMin && checkUpper && bestObjectiveValue > upperBound )
+         {
+            cerr << "Best objective value (" << bestObjectiveValue << ") exceeds upper bound (" << upperBound << ")." << endl;
             goto TERMINATE;
          }
          else
@@ -1077,25 +1094,42 @@ bool processDER()
             break;
          case SOL:
          {
+            certificateFile >> bracket;
+            if( numberOfSolutions == 0 )
+            {
+               cerr << "Cutoff bound requires at least one solution in the SOL section" << endl;
+               return false;
+            }
+            // for minimization the cutoff is OBJ <= best (best - 1 if the objective is integral),
+            // for maximization it is OBJ >= best (best + 1 if the objective is integral)
             mpq_class cutoffbound = bestObjectiveValue;
             if (objectiveIntegral)
             {
-               cutoffbound -= 1;
+               cutoffbound += (isMin ? -1 : 1);
             }
-            certificateFile >> bracket;
             if (coef != objectiveCoefficients)
             {
                cerr << "Cutoff bound can only be applied to objective value " << endl;
                return false;
             }
-            if (sense != -1)
+            if (isMin && sense != -1)
             {
-               cerr << "Cutoff bound should have sense 'L'" << endl;
+               cerr << "Cutoff bound should have sense 'L' for minimization" << endl;
                return false;
             }
-            if (rhs < cutoffbound )
+            if (!isMin && sense != 1)
+            {
+               cerr << "Cutoff bound should have sense 'G' for maximization" << endl;
+               return false;
+            }
+            if (isMin && rhs < cutoffbound )
             {
                cerr << "No solution known with objective at most " << rhs << ", best solution is " << bestObjectiveValue << endl;
+               return false;
+            }
+            if (!isMin && rhs > cutoffbound )
+            {
+               cerr << "No solution known with objective at least " << rhs << ", best solution is " << bestObjectiveValue << endl;
                return false;
             }
             if( bracket != "}" )
