@@ -22,6 +22,11 @@ Fixed bugs
 - reject a claimed lower bound above (minimization) or upper bound below (maximization) the best solution value (#26)
 - reject { sol } if the SOL section contains no solution (#26)
 - reject a claim of infeasibility if a feasible solution is given (#26)
+- viprchk_parallel: check each solution against all constraints instead of only the constraint with the same index as the solution (#27)
+- viprchk_parallel: return a failure status if the final check of infeasibility or of the dual bound fails (#27)
+- viprchk_parallel: reject a primal bound in the RTP if no solution is given (#27)
+- viprchk_parallel: keep the assumptions of the second constraint in an unsplit, which were dropped unless also present in the first one (#27)
+- viprchk: fix crash when printing the failure message for an unverified infeasibility claim (#27)
 
 Miscellaneous
 -----------
